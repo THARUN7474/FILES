@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agents — The Complete Guide</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030608;
+      --surface: #0a0f1a;
+      --surface2: #0e1525;
+      --surface3: #131d30;
+      --border: rgba(99, 179, 237, 0.1);
+      --border2: rgba(99, 179, 237, 0.2);
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #34d399;
+      --accent4: #f472b6;
+      --accent5: #fb923c;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow: 0 0 60px rgba(56, 189, 248, 0.12);
+      --glow2: 0 0 40px rgba(129, 140, 248, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridPulse 10s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+
+      0%,
+      100% {
+        opacity: .4
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+    }
+
+    .orb1 {
+      width: clamp(200px, 50vw, 500px);
+      height: clamp(200px, 50vw, 500px);
+      background: rgba(56, 189, 248, 0.06);
+      top: -80px;
+      left: -80px;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+
+    .orb2 {
+      width: clamp(160px, 40vw, 400px);
+      height: clamp(160px, 40vw, 400px);
+      background: rgba(129, 140, 248, 0.06);
+      bottom: -60px;
+      right: -60px;
+      animation: orbFloat 10s -4s ease-in-out infinite;
+    }
+
+    .orb3 {
+      width: clamp(120px, 30vw, 350px);
+      height: clamp(120px, 30vw, 350px);
+      background: rgba(244, 114, 182, 0.05);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbFloat 14s -7s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat {
+
+      0%,
+      100% {
+        transform: translateY(0) scale(1)
+      }
+
+      50% {
+        transform: translateY(-25px) scale(1.04)
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: clamp(10px, 2vw, 12px);
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .4;
+        transform: scale(.7)
+      }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 9vw, 7.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp .8s .15s ease both;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 .grad {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 45%, var(--accent4) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(.95rem, 2.2vw, 1.2rem);
+      color: var(--muted);
+      max-width: 580px;
+      animation: fadeUp .8s .3s ease both;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+      padding: 0 1rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp .8s .45s ease both;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: clamp(.65rem, 1.5vw, .75rem);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-top: 2px;
+    }
+
+    .scroll-hint {
+      animation: fadeUp .8s .6s ease both, bounce 2s 2s ease-in-out infinite;
+      color: var(--muted);
+      font-size: .78rem;
+      font-family: 'JetBrains Mono', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(8px)
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(3, 6, 8, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(1rem, 3vw, 2rem);
+      display: flex;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: .95rem;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-right: 1.5rem;
+      border-right: 1px solid var(--border);
+      margin-right: .75rem;
+      min-width: max-content;
+    }
+
+    nav a {
+      display: inline-block;
+      padding: .9rem 1rem;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .2s;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 0 1rem;
+        gap: 0;
+      }
+
+      .nav-logo {
+        display: none;
+      }
+
+      nav a {
+        padding: 0.85rem 0.7rem;
+        font-size: 0.65rem;
+        letter-spacing: 0.04em;
+      }
+    }
+
+    @media (max-width: 480px) {
+      nav a {
+        padding: 0.8rem 0.5rem;
+        font-size: 0.6rem;
+      }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 2rem);
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--accent);
+      margin-bottom: .85rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.75rem, 4.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.025em;
+      margin-bottom: 1.25rem;
+    }
+
+    .intro-text {
+      font-size: clamp(.9rem, 2vw, 1.1rem);
+      color: rgba(226, 232, 240, .72);
+      max-width: 720px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── WHAT IS AN AGENT ── */
+    .agent-explainer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+      margin-bottom: 3rem;
+    }
+
+    @media(max-width:768px) {
+      .agent-explainer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .brain-diagram {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--glow);
+    }
+
+    .brain-diagram::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 25% 20%, rgba(56, 189, 248, 0.07) 0%, transparent 65%);
+    }
+
+    .loop-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .loop-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: .85rem 1rem;
+      border-radius: 14px;
+      position: relative;
+      transition: background .2s;
+    }
+
+    .loop-step:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .loop-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .loop-connector {
+      position: absolute;
+      left: 29px;
+      top: 52px;
+      width: 2px;
+      height: calc(100% - 16px);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(56, 189, 248, 0.05));
+    }
+
+    .loop-step-content h4 {
+      font-size: .88rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .loop-step-content p {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── CORE COMPONENTS ── */
+    .progress-bar-container {
+      margin-bottom: 1.25rem;
+    }
+
+    .pb-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: .78rem;
+      margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .pb-label span:first-child {
+      color: var(--text);
+    }
+
+    .pb-label span:last-child {
+      color: var(--accent);
+      font-size: .7rem;
+    }
+
+    .pb-track {
+      height: 5px;
+      border-radius: 3px;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+
+    .pb-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      animation: fillBar 1.5s ease forwards;
+      transform-origin: left;
+    }
+
+    @keyframes fillBar {
+      from {
+        width: 0%
+      }
+    }
+
+    /* ── PREMIUM AI LOOP SECTION ── */
+    .loop-section-premium {
+      margin: 3rem 0;
+    }
+
+    .loop-visual {
+      background: linear-gradient(145deg, #050d1a, #0a1628);
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      border-radius: 28px;
+      padding: clamp(2rem, 5vw, 4rem);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .loop-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 50%, rgba(56, 189, 248, 0.07) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 50%, rgba(129, 140, 248, 0.06) 0%, transparent 50%);
+    }
+
+    .loop-visual-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .loop-visual-header .lv-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+
+    .loop-visual-header h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .5rem;
+    }
+
+    .loop-visual-header p {
+      font-size: .9rem;
+      color: var(--muted);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Circular loop diagram */
+    .loop-orbit-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2rem 0;
+    }
+
+    .loop-orbit-svg {
+      width: clamp(280px, 60vw, 480px);
+      height: clamp(280px, 60vw, 480px);
+      position: relative;
+    }
+
+    .loop-orbit-svg svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Linear steps for mobile */
+    .loop-steps-linear {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media(max-width: 600px) {
+      .loop-orbit-container {
+        display: none;
+      }
+
+      .loop-steps-linear {
+        display: flex;
+      }
+    }
+
+    .lsl-step {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      padding: 1.25rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: .75rem;
+      position: relative;
+    }
+
+    .lsl-step::before {
+      content: '';
+      position: absolute;
+      left: 33px;
+      bottom: -12px;
+      width: 2px;
+      height: 12px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+    }
+
+    .lsl-step:last-child::before {
+      display: none;
+    }
+
+    .lsl-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .lsl-content h4 {
+      font-size: .92rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .lsl-content p {
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    /* React pattern below loop */
+    .react-pattern-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: 2.5rem;
+      position: relative;
+      z-index: 1;
+      padding: 1.5rem;
+      background: rgba(56, 189, 248, 0.03);
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.08);
+    }
+
+    .rps-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: .85rem 1.1rem;
+      min-width: 80px;
+      transition: all .3s;
+    }
+
+    .rps-node:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .rps-icon {
+      font-size: 1.4rem;
+    }
+
+    .rps-label {
+      font-size: .65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .rps-sub {
+      font-size: .6rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .rps-arrow {
+      color: rgba(56, 189, 248, 0.4);
+      font-size: 1rem;
+    }
+
+    /* ── TYPES ── */
+    .types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(clamp(250px, 30vw, 320px), 1fr));
+      gap: 1.25rem;
+    }
+
+    .type-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+      cursor: default;
+    }
+
+    .type-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 0% 0%, var(--card-glow) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+
+    .type-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--glow);
+    }
+
+    .type-card:hover::before {
+      opacity: 1;
+    }
+
+    .type-card:hover {
+      border-color: var(--card-accent);
+    }
+
+    .type-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .type-tag {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 100px;
+      font-size: .68rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--card-bg, rgba(56, 189, 248, 0.1));
+      color: var(--card-accent, var(--accent));
+      border: 1px solid var(--card-accent, var(--accent));
+      opacity: .8;
+      margin-bottom: .75rem;
+    }
+
+    .type-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .type-card p {
+      font-size: .85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .type-example {
+      margin-top: 1rem;
+      font-size: .75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--card-accent, var(--accent));
+      opacity: .75;
+      line-height: 1.5;
+    }
+
+    /* ── TOOLS ── */
+    .tools-tabs {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: .82rem;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tools-panel {
+      display: none;
+    }
+
+    .tools-panel.active {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 30vw, 300px), 1fr));
+      gap: 1.1rem;
+    }
+
+    .tool-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      transition: all .25s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .tool-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(56, 189, 248, 0.08);
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-emoji {
+      font-size: 1.6rem;
+    }
+
+    .tool-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+
+    .tool-url {
+      font-size: .7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      opacity: .65;
+    }
+
+    .tool-desc {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tool-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tool-tag-chip {
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: .66rem;
+      background: rgba(129, 140, 248, 0.08);
+      border: 1px solid rgba(129, 140, 248, 0.18);
+      color: var(--accent2);
+    }
+
+    /* ── BUILD GUIDE ── */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .steps-container::before {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2), var(--accent3));
+      opacity: .25;
+    }
+
+    @media(max-width:600px) {
+      .steps-container::before {
+        display: none;
+      }
+    }
+
+    .build-step {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .build-step:last-child {
+      border-bottom: none;
+    }
+
+    @media(max-width:500px) {
+      .build-step {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 1.5rem 0;
+      }
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      transition: all .3s;
+    }
+
+    .build-step:hover .step-num {
+      border-color: var(--accent);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    @media(max-width:500px) {
+      .step-num {
+        width: 44px;
+        height: 44px;
+        font-size: .95rem;
+      }
+    }
+
+    .step-content h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .step-content p {
+      color: rgba(226, 232, 240, .7);
+      font-size: .88rem;
+      margin-bottom: 1rem;
+      line-height: 1.7;
+    }
+
+    .code-block {
+      background: #010509;
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(.7rem, 1.8vw, .8rem);
+      line-height: 1.75;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-block .kw {
+      color: #818cf8
+    }
+
+    .code-block .fn {
+      color: #38bdf8
+    }
+
+    .code-block .str {
+      color: #34d399
+    }
+
+    .code-block .cm {
+      color: #374151
+    }
+
+    .code-block .var {
+      color: #f472b6
+    }
+
+    .code-block .num {
+      color: #fb923c
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      font-size: .68rem;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all .2s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    /* ── TIMELINE ── */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--accent4));
+      opacity: .25;
+    }
+
+    .timeline-item {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.45rem;
+      top: 1.65rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, .5);
+    }
+
+    .timeline-year {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--accent);
+      margin-bottom: .2rem;
+    }
+
+    .timeline-title {
+      font-weight: 700;
+      font-size: .95rem;
+      margin-bottom: .2rem;
+    }
+
+    .timeline-desc {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── CHALLENGES ── */
+    .challenges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 28vw, 260px), 1fr));
+      gap: 1.1rem;
+    }
+
+    .challenge-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border-left: 3px solid var(--c-color, var(--accent));
+      transition: transform .2s;
+    }
+
+    .challenge-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .challenge-card h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .92rem;
+      margin-bottom: .5rem;
+      color: var(--c-color, var(--accent));
+    }
+
+    .challenge-card p {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── HIGHLIGHT BOX ── */
+    .highlight-box {
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-radius: 18px;
+      padding: 1.75rem;
+      margin: 1.75rem 0;
+      display: flex;
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+
+    @media(max-width:500px) {
+      .highlight-box {
+        flex-direction: column;
+      }
+    }
+
+    .highlight-box .hi-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .highlight-box h4 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      margin-bottom: .5rem;
+      color: var(--accent);
+    }
+
+    .highlight-box p {
+      font-size: .85rem;
+      color: rgba(226, 232, 240, .72);
+      line-height: 1.7;
+    }
+
+    /* ── RESOURCES ── */
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 30vw, 320px), 1fr));
+      gap: 1.1rem;
+    }
+
+    .resource-card {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all .25s;
+    }
+
+    .resource-card:hover {
+      border-color: rgba(56, 189, 248, .3);
+      transform: translateX(4px);
+    }
+
+    .resource-type {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: .66rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      background: var(--rt-bg);
+      color: var(--rt-color);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .resource-title {
+      font-weight: 600;
+      font-size: .88rem;
+      margin-bottom: 3px;
+    }
+
+    .resource-desc {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── GLOSSARY ── */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 28vw, 300px), 1fr));
+      gap: 1rem;
+    }
+
+    .glossary-term {
+      background: linear-gradient(145deg, var(--surface), var(--surface2));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      transition: border-color .2s;
+    }
+
+    .glossary-term:hover {
+      border-color: var(--border2);
+    }
+
+    .glossary-term dt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .82rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: .35rem;
+    }
+
+    .glossary-term dd {
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2), transparent);
+      margin: 0 clamp(1rem, 3vw, 2rem);
+    }
+
+    /* ── CREATOR FOOTER ── */
+    .creator-footer {
+      background: linear-gradient(160deg, #050d1a 0%, #03060a 100%);
+      border-top: 1px solid var(--border2);
+      padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 2rem);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .creator-footer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 0%, rgba(56, 189, 248, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 100%, rgba(129, 140, 248, 0.05) 0%, transparent 50%);
+    }
+
+    .cf-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .cf-love-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 6px 16px;
+      border-radius: 100px;
+    }
+
+    .cf-happy {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 800;
+      margin-bottom: .75rem;
+      letter-spacing: -.02em;
+      background: linear-gradient(135deg, #fff 0%, rgba(226, 232, 240, .6) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cf-share {
+      font-size: clamp(.88rem, 2vw, 1rem);
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+
+    .cf-divider {
+      width: 60px;
+      height: 2px;
+      margin: 2rem auto;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+    }
+
+    .cf-creator-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-weight: 800;
+      margin-bottom: .5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cf-follow {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .cf-links {
+      display: flex;
+      flex-direction: column;
+      gap: .85rem;
+      margin-bottom: 2rem;
+    }
+
+    .cf-link-row {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: .9rem 1.25rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all .25s;
+      text-align: left;
+    }
+
+    .cf-link-row:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+      transform: translateX(4px);
+    }
+
+    .cf-link-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .cf-link-info {
+      flex: 1;
+    }
+
+    .cf-link-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .cf-link-value {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cf-link-arrow {
+      color: var(--accent);
+      opacity: .5;
+      font-size: .9rem;
+    }
+
+    .cf-note {
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+
+    .cf-note strong {
+      color: var(--text);
+    }
+
+    .cf-made-with {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+      letter-spacing: .06em;
+    }
+
+    .cf-made-with strong {
+      color: var(--accent);
+    }
+
+    .cf-made-with .heart {
+      color: var(--accent4);
+      animation: heartbeat 1.5s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes heartbeat {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.25)
+      }
+    }
+
+    /* ── MAIN FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    footer p {
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.7;
+    }
+
+    footer strong {
+      color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: .75rem;
+      font-family: 'JetBrains Mono', monospace;
+      transition: opacity .2s;
+    }
+
+    .footer-links a:hover {
+      opacity: .7;
+    }
+
+    /* ── INTERSECTION OBSERVER TARGETS ── */
+    .fade-in-el {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+
+    .fade-in-el.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-orb orb1"></div>
+    <div class="hero-orb orb2"></div>
+    <div class="hero-orb orb3"></div>
+
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Complete Guide · 2025 Edition
+    </div>
+
+    <h1>The World of<br><span class="grad">AI Agents</span></h1>
+
+    <p class="hero-sub">
+      From simple chatbots to autonomous multi-agent systems — your complete reference for understanding, building, and
+      deploying AI agents in the real world.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">7+</div>
+        <div class="stat-label">Agent Types</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Tools & Platforms</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-label">Build Steps</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Possibilities</div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">↓ scroll to explore</div>
+  </div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <div class="nav-logo">AI Agents</div>
+    <a href="#what">What is an Agent</a>
+    <a href="#types">Types</a>
+    <a href="#react">How They Work</a>
+    <a href="#tools">Tools</a>
+    <a href="#build">Build</a>
+    <a href="#challenges">Challenges</a>
+    <a href="#resources">Resources</a>
+    <a href="#glossary">Glossary</a>
+  </nav>
+
+  <!-- ── WHAT IS AN AGENT ── -->
+  <section id="what">
+    <div class="section-label">Chapter 01</div>
+    <h2>What Is an AI Agent?</h2>
+    <p class="intro-text">
+      An AI agent is a software system that uses a Large Language Model (LLM) as its "brain" to autonomously perceive
+      its environment, make decisions, use tools, and take actions — across multiple steps — to achieve a goal, without
+      needing a human to guide every move.
+    </p>
+
+    <div class="highlight-box">
+      <div class="hi-icon">🧠</div>
+      <div>
+        <h4>The Simple Difference</h4>
+        <p>A regular chatbot responds to one message at a time and forgets everything. An AI agent can <strong>plan a
+            multi-step task</strong>, <strong>remember what it did</strong>, <strong>use tools</strong> like web search
+          or code execution, and <strong>keep working until the job is done</strong>. It's the difference between asking
+          someone a question and hiring an assistant.</p>
+      </div>
+    </div>
+
+    <div class="agent-explainer">
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.35rem;margin-bottom:1.5rem;">Core
+          Components</h3>
+        <div class="progress-bar-container">
+          <div class="pb-label"><span>🧠 Brain (LLM)</span><span>Foundation</span></div>
+          <div class="pb-track">
+            <div class="pb-fill" style="width:100%"></div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="pb-label"><span>💾 Memory</span><span>Context & Recall</span></div>
+          <div class="pb-track">
+            <div class="pb-fill" style="width:85%;animation-delay:.2s"></div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="pb-label"><span>🛠️ Tools</span><span>Real-World Ability</span></div>
+          <div class="pb-track">
+            <div class="pb-fill" style="width:90%;animation-delay:.4s"></div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="pb-label"><span>📋 Planning</span><span>Multi-Step Reasoning</span></div>
+          <div class="pb-track">
+            <div class="pb-fill" style="width:75%;animation-delay:.6s"></div>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="pb-label"><span>⚡ Action</span><span>Real-World Execution</span></div>
+          <div class="pb-track">
+            <div class="pb-fill" style="width:80%;animation-delay:.8s"></div>
+          </div>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-top:1.25rem;line-height:1.7;">Every agent needs all five
+          components to be truly autonomous. Remove any one and you've got a limited system.</p>
+      </div>
+
+      <div class="brain-diagram">
+        <h4
+          style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1.5rem;font-size:.95rem;color:var(--accent);">
+          The Agent Loop</h4>
+        <div class="loop-container">
+          <div class="loop-step">
+            <div class="loop-icon" style="background:rgba(56,189,248,0.1);">📥</div>
+            <div class="loop-step-content">
+              <h4>Perceive</h4>
+              <p>Receives input from user, tools, or environment</p>
+            </div>
+            <div class="loop-connector"></div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-icon" style="background:rgba(129,140,248,0.1);">🤔</div>
+            <div class="loop-step-content">
+              <h4>Think / Plan</h4>
+              <p>LLM reasons about what step to take next</p>
+            </div>
+            <div class="loop-connector"></div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-icon" style="background:rgba(52,211,153,0.1);">🛠️</div>
+            <div class="loop-step-content">
+              <h4>Act / Use Tool</h4>
+              <p>Calls a tool: search, code runner, API, database...</p>
+            </div>
+            <div class="loop-connector"></div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-icon" style="background:rgba(244,114,182,0.1);">👁️</div>
+            <div class="loop-step-content">
+              <h4>Observe Result</h4>
+              <p>Gets output back and updates its understanding</p>
+            </div>
+            <div class="loop-connector"></div>
+          </div>
+          <div class="loop-step">
+            <div class="loop-icon" style="background:rgba(251,146,60,0.1);">✅</div>
+            <div class="loop-step-content">
+              <h4>Goal Reached?</h4>
+              <p>If yes → respond. If no → go back to step 2</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── TYPES ── -->
+  <section id="types">
+    <div class="section-label">Chapter 02</div>
+    <h2>Types of AI Agents</h2>
+    <p class="intro-text">Not all agents are the same. They range from simple reactive systems to complex multi-agent
+      networks that collaborate to solve hard problems.</p>
+
+    <div class="types-grid">
+      <div class="type-card fade-in-el"
+        style="--card-accent:#38bdf8;--card-glow:rgba(56,189,248,0.08);--card-bg:rgba(56,189,248,0.08);">
+        <span class="type-icon">⚡</span><span class="type-tag">Simplest</span>
+        <h3>Reactive Agents</h3>
+        <p>Respond directly to input with no memory of past. Fast and stateless — just stimulus → response, nothing
+          more.</p>
+        <div class="type-example">→ Basic Q&A chatbot, FAQ bots, keyword responders</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#818cf8;--card-glow:rgba(129,140,248,0.08);--card-bg:rgba(129,140,248,0.08);">
+        <span class="type-icon">🧩</span><span class="type-tag">Reasoning</span>
+        <h3>Deliberative Agents</h3>
+        <p>Build an internal model of the world before acting. They plan multi-step sequences using chain-of-thought
+          reasoning.</p>
+        <div class="type-example">→ Travel planning agents, research assistants, schedulers</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#34d399;--card-glow:rgba(52,211,153,0.08);--card-bg:rgba(52,211,153,0.08);">
+        <span class="type-icon">🛠️</span><span class="type-tag">Most Common</span>
+        <h3>Tool-Using Agents</h3>
+        <p>Can call external tools and APIs. Uses the ReAct (Reason + Act) pattern. This is the backbone of most
+          production agents today.</p>
+        <div class="type-example">→ Web search, code runner, database query agents</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#f472b6;--card-glow:rgba(244,114,182,0.08);--card-bg:rgba(244,114,182,0.08);">
+        <span class="type-icon">🤝</span><span class="type-tag">Advanced</span>
+        <h3>Multi-Agent Systems</h3>
+        <p>Multiple specialized agents collaborate. One orchestrator delegates to sub-agents. Unlocks solving truly
+          complex problems.</p>
+        <div class="type-example">→ Writer + Researcher + Editor agents working as a team</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#fb923c;--card-glow:rgba(251,146,60,0.08);--card-bg:rgba(251,146,60,0.08);">
+        <span class="type-icon">🎯</span><span class="type-tag">Autonomous</span>
+        <h3>Goal-Based Agents</h3>
+        <p>Given a high-level objective, they autonomously plan and execute steps to achieve it — even over hours or
+          days.</p>
+        <div class="type-example">→ AutoGPT-style agents, long-horizon research tasks</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#38bdf8;--card-glow:rgba(56,189,248,0.08);--card-bg:rgba(56,189,248,0.08);">
+        <span class="type-icon">📚</span><span class="type-tag">Knowledge</span>
+        <h3>RAG Agents</h3>
+        <p>Retrieve relevant documents from a knowledge base before generating answers. Perfect for custom,
+          domain-specific knowledge.</p>
+        <div class="type-example">→ Legal research, medical Q&A, enterprise document assistants</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#818cf8;--card-glow:rgba(129,140,248,0.08);--card-bg:rgba(129,140,248,0.08);">
+        <span class="type-icon">🎤</span><span class="type-tag">Voice</span>
+        <h3>Voice Agents</h3>
+        <p>Listen to speech, process it with an LLM, and respond with natural voice. Can make calls, run phone customer
+          support.</p>
+        <div class="type-example">→ Vapi, Retell AI, ElevenLabs Conversational AI</div>
+      </div>
+      <div class="type-card fade-in-el"
+        style="--card-accent:#34d399;--card-glow:rgba(52,211,153,0.08);--card-bg:rgba(52,211,153,0.08);">
+        <span class="type-icon">🔄</span><span class="type-tag">Improving</span>
+        <h3>Learning Agents</h3>
+        <p>Improve their behaviour over time using feedback loops — reinforcement learning, fine-tuning from user
+          ratings.</p>
+        <div class="type-example">→ Personalized recommendation engines, adaptive tutors</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── HOW THEY WORK — PREMIUM AI LOOP ── -->
+  <section id="react">
+    <div class="section-label">Chapter 03</div>
+    <h2>How Agents Think — The ReAct Loop</h2>
+    <p class="intro-text">The most popular pattern powering real-world agents is <strong>ReAct</strong> — short for
+      Reason + Act. The agent alternates between reasoning about what to do and taking an action, looping until the goal
+      is achieved.</p>
+
+    <div class="loop-section-premium">
+      <div class="loop-visual">
+        <div class="loop-visual-header">
+          <div class="lv-tag">Industry Standard Pattern</div>
+          <h3>The ReAct Agent Loop</h3>
+          <p>Think → Act → Observe → Think → Act → Observe → ... → Final Answer</p>
+        </div>
+
+        <!-- SVG Circular Orbit diagram (desktop) -->
+        <div class="loop-orbit-container">
+          <div class="loop-orbit-svg">
+            <svg viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+              <defs>
+                <filter id="glow1">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="nodeglow">
+                  <feGaussianBlur stdDeviation="8" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <!-- Gradient arc -->
+                <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6" />
+                  <stop offset="50%" stop-color="#818cf8" stop-opacity="0.6" />
+                  <stop offset="100%" stop-color="#34d399" stop-opacity="0.6" />
+                </linearGradient>
+                <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15" />
+                  <stop offset="100%" stop-color="#818cf8" stop-opacity="0.08" />
+                </linearGradient>
+              </defs>
+
+              <!-- Outer orbit ring -->
+              <circle cx="240" cy="240" r="175" fill="none" stroke="url(#arcGrad)" stroke-width="1.5"
+                stroke-dasharray="8 6" opacity="0.5">
+                <animateTransform attributeName="transform" type="rotate" from="0 240 240" to="360 240 240" dur="30s"
+                  repeatCount="indefinite" />
+              </circle>
+
+              <!-- Inner ring -->
+              <circle cx="240" cy="240" r="80" fill="url(#centerGrad)" stroke="rgba(56,189,248,0.12)"
+                stroke-width="1" />
+
+              <!-- Center label -->
+              <text x="240" y="230" text-anchor="middle" font-family="Syne, sans-serif" font-size="15" font-weight="800"
+                fill="#38bdf8">AGENT</text>
+              <text x="240" y="250" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9"
+                fill="#64748b" letter-spacing="2">LOOP</text>
+
+              <!-- Nodes: 5 around the circle -->
+              <!-- Node 1: GOAL (top, 270deg = -90) -->
+              <g transform="translate(240, 65)" filter="url(#nodeglow)">
+                <rect x="-48" y="-28" width="96" height="56" rx="14" fill="#0a1628" stroke="#38bdf8"
+                  stroke-width="1.5" />
+                <text x="0" y="-6" text-anchor="middle" font-size="20">🎯</text>
+                <text x="0" y="14" text-anchor="middle" font-family="Syne,sans-serif" font-size="10" font-weight="700"
+                  fill="#38bdf8">GOAL</text>
+              </g>
+              <!-- Connector 1→2 -->
+              <line x1="255" y1="98" x2="375" y2="165" stroke="rgba(56,189,248,0.3)" stroke-width="1.5"
+                marker-end="url(#arr)" />
+
+              <!-- Node 2: THINK (top-right, 342deg) -->
+              <g transform="translate(400, 190)" filter="url(#nodeglow)">
+                <rect x="-48" y="-28" width="96" height="56" rx="14" fill="#0a1628" stroke="#818cf8"
+                  stroke-width="1.5" />
+                <text x="0" y="-6" text-anchor="middle" font-size="20">🤔</text>
+                <text x="0" y="14" text-anchor="middle" font-family="Syne,sans-serif" font-size="10" font-weight="700"
+                  fill="#818cf8">THINK</text>
+              </g>
+              <!-- Connector 2→3 -->
+              <line x1="400" y1="220" x2="375" y2="310" stroke="rgba(129,140,248,0.3)" stroke-width="1.5"
+                marker-end="url(#arr2)" />
+
+              <!-- Node 3: ACT (bottom-right, 54deg) -->
+              <g transform="translate(390, 340)" filter="url(#nodeglow)">
+                <rect x="-48" y="-28" width="96" height="56" rx="14" fill="#0a1628" stroke="#f472b6"
+                  stroke-width="1.5" />
+                <text x="0" y="-6" text-anchor="middle" font-size="20">⚡</text>
+                <text x="0" y="14" text-anchor="middle" font-family="Syne,sans-serif" font-size="10" font-weight="700"
+                  fill="#f472b6">ACT</text>
+              </g>
+              <!-- Connector 3→4 -->
+              <line x1="345" y1="358" x2="200" y2="400" stroke="rgba(244,114,182,0.3)" stroke-width="1.5"
+                marker-end="url(#arr3)" />
+
+              <!-- Node 4: OBSERVE (bottom-left, 126deg) -->
+              <g transform="translate(155, 415)" filter="url(#nodeglow)">
+                <rect x="-52" y="-28" width="104" height="56" rx="14" fill="#0a1628" stroke="#fb923c"
+                  stroke-width="1.5" />
+                <text x="0" y="-6" text-anchor="middle" font-size="20">👁️</text>
+                <text x="0" y="14" text-anchor="middle" font-family="Syne,sans-serif" font-size="10" font-weight="700"
+                  fill="#fb923c">OBSERVE</text>
+              </g>
+              <!-- Connector 4→5 -->
+              <line x1="108" y1="395" x2="80" y2="310" stroke="rgba(251,146,60,0.3)" stroke-width="1.5"
+                marker-end="url(#arr4)" />
+
+              <!-- Node 5: ANSWER (left, 198deg) -->
+              <g transform="translate(68, 265)" filter="url(#nodeglow)">
+                <rect x="-48" y="-28" width="96" height="56" rx="14" fill="#0a1628" stroke="#34d399"
+                  stroke-width="1.5" />
+                <text x="0" y="-6" text-anchor="middle" font-size="20">✅</text>
+                <text x="0" y="14" text-anchor="middle" font-family="Syne,sans-serif" font-size="10" font-weight="700"
+                  fill="#34d399">ANSWER</text>
+              </g>
+              <!-- Back to start (loop arrow) -->
+              <path d="M90,240 Q60,160 200,93" fill="none" stroke="rgba(52,211,153,0.25)" stroke-width="1.5"
+                stroke-dasharray="5 4" marker-end="url(#arr5)" />
+              <!-- Loop label -->
+              <text x="60" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8"
+                fill="#34d399" opacity="0.7" transform="rotate(-52,60,168)">or loop again</text>
+
+              <!-- Arrow markers -->
+              <defs>
+                <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(56,189,248,0.6)" />
+                </marker>
+                <marker id="arr2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(129,140,248,0.6)" />
+                </marker>
+                <marker id="arr3" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(244,114,182,0.6)" />
+                </marker>
+                <marker id="arr4" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(251,146,60,0.6)" />
+                </marker>
+                <marker id="arr5" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="rgba(52,211,153,0.6)" />
+                </marker>
+              </defs>
+
+              <!-- Animated pulse on center -->
+              <circle cx="240" cy="240" r="85" fill="none" stroke="rgba(56,189,248,0.15)" stroke-width="1">
+                <animate attributeName="r" values="80;92;80" dur="3s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.5;0;0.5" dur="3s" repeatCount="indefinite" />
+              </circle>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Linear steps (mobile) -->
+        <div class="loop-steps-linear">
+          <div class="lsl-step">
+            <div class="lsl-icon" style="background:rgba(56,189,248,0.1);">🎯</div>
+            <div class="lsl-content">
+              <h4>Goal</h4>
+              <p>User provides the task or question</p>
+            </div>
+          </div>
+          <div class="lsl-step">
+            <div class="lsl-icon" style="background:rgba(129,140,248,0.1);">🤔</div>
+            <div class="lsl-content">
+              <h4>Think</h4>
+              <p>LLM reasons about what to do next</p>
+            </div>
+          </div>
+          <div class="lsl-step">
+            <div class="lsl-icon" style="background:rgba(244,114,182,0.1);">⚡</div>
+            <div class="lsl-content">
+              <h4>Act</h4>
+              <p>Calls a tool — search, code, API...</p>
+            </div>
+          </div>
+          <div class="lsl-step">
+            <div class="lsl-icon" style="background:rgba(251,146,60,0.1);">👁️</div>
+            <div class="lsl-content">
+              <h4>Observe</h4>
+              <p>Gets the result, updates understanding</p>
+            </div>
+          </div>
+          <div class="lsl-step">
+            <div class="lsl-icon" style="background:rgba(52,211,153,0.1);">✅</div>
+            <div class="lsl-content">
+              <h4>Answer or Loop</h4>
+              <p>Done? Respond. Not done? Back to Think.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ReAct pattern strip -->
+        <div class="react-pattern-strip">
+          <div class="rps-node" style="border-color:rgba(56,189,248,0.4)">
+            <div class="rps-icon">🎯</div>
+            <div class="rps-label" style="color:var(--accent)">Goal</div>
+            <div class="rps-sub">user input</div>
+          </div>
+          <div class="rps-arrow">→</div>
+          <div class="rps-node">
+            <div class="rps-icon">🤔</div>
+            <div class="rps-label">Think</div>
+            <div class="rps-sub">LLM reasons</div>
+          </div>
+          <div class="rps-arrow">→</div>
+          <div class="rps-node">
+            <div class="rps-icon">⚡</div>
+            <div class="rps-label">Act</div>
+            <div class="rps-sub">call tool</div>
+          </div>
+          <div class="rps-arrow">→</div>
+          <div class="rps-node">
+            <div class="rps-icon">👁️</div>
+            <div class="rps-label">Observe</div>
+            <div class="rps-sub">get result</div>
+          </div>
+          <div class="rps-arrow">→</div>
+          <div class="rps-node" style="border-color:rgba(52,211,153,0.4)">
+            <div class="rps-icon">✅</div>
+            <div class="rps-label" style="color:var(--accent3)">Answer</div>
+            <div class="rps-sub">or loop again</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div style="margin-top:3.5rem;">
+      <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.25rem;margin-bottom:1.5rem;">A Brief History
+        of AI Agents</h3>
+      <div class="timeline">
+        <div class="timeline-item fade-in-el">
+          <div class="timeline-year">1950s–1980s</div>
+          <div class="timeline-title">Rule-Based Systems</div>
+          <div class="timeline-desc">Expert systems with hardcoded if-then rules. ELIZA (1966) was one of the first
+            chatbots. Brittle but pioneering.</div>
+        </div>
+        <div class="timeline-item fade-in-el">
+          <div class="timeline-year">2017</div>
+          <div class="timeline-title">Transformers Arrive</div>
+          <div class="timeline-desc">The "Attention is All You Need" paper by Google introduces Transformer architecture
+            — the engine of all modern LLMs.</div>
+        </div>
+        <div class="timeline-item fade-in-el">
+          <div class="timeline-year">2022</div>
+          <div class="timeline-title">ChatGPT Changes Everything</div>
+          <div class="timeline-desc">OpenAI's ChatGPT reaches 100M users in 2 months. LLMs become mainstream. Agent
+            research explodes.</div>
+        </div>
+        <div class="timeline-item fade-in-el">
+          <div class="timeline-year">2023</div>
+          <div class="timeline-title">AutoGPT & Agent Frameworks</div>
+          <div class="timeline-desc">AutoGPT goes viral. LangChain, LlamaIndex, CrewAI emerge. ReAct pattern becomes the
+            industry standard for agents.</div>
+        </div>
+        <div class="timeline-item fade-in-el">
+          <div class="timeline-year">2024–25</div>
+          <div class="timeline-title">Agentic AI Goes Mainstream</div>
+          <div class="timeline-desc">Claude, GPT-4o, Gemini get tool use. Multi-agent systems enter production. Voice
+            agents, coding agents, browser agents go mainstream.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── TOOLS ── -->
+  <section id="tools">
+    <div class="section-label">Chapter 04</div>
+    <h2>Ready-Made Agent Tools</h2>
+    <p class="intro-text">You don't always need to code from scratch. These platforms let you build, deploy, and run
+      powerful AI agents with little to no code — and some are built specifically for coding, websites, voice, and
+      automation.</p>
+
+    <div class="tools-tabs">
+      <button class="tab-btn active" onclick="switchTab(event,'website')">🌐 Website Builders</button>
+      <button class="tab-btn" onclick="switchTab(event,'coding')">💻 Coding Agents</button>
+      <button class="tab-btn" onclick="switchTab(event,'voice')">🎤 Voice Agents</button>
+      <button class="tab-btn" onclick="switchTab(event,'automation')">⚙️ Automation</button>
+      <button class="tab-btn" onclick="switchTab(event,'frameworks')">🧱 Dev Frameworks</button>
+      <button class="tab-btn" onclick="switchTab(event,'llm')">🧠 LLM Platforms</button>
+    </div>
+
+    <!-- Website Builders -->
+    <div class="tools-panel active" id="panel-website">
+      <a class="tool-card fade-in-el" href="https://lovable.dev" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">💜</div>
+          <div>
+            <div class="tool-name">Lovable</div>
+            <div class="tool-url">lovable.dev</div>
+          </div>
+        </div>
+        <div class="tool-desc">Describe any website or web app in plain English and Lovable's AI agent builds it
+          instantly — full code, deployed live. No coding required.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">No-code</span><span
+            class="tool-tag-chip">Full-stack</span><span class="tool-tag-chip">React</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://bolt.new" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">⚡</div>
+          <div>
+            <div class="tool-name">Bolt.new</div>
+            <div class="tool-url">bolt.new</div>
+          </div>
+        </div>
+        <div class="tool-desc">StackBlitz's AI agent that writes, runs, edits and deploys full-stack web apps in the
+          browser. Supports many frameworks.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">In-browser</span><span
+            class="tool-tag-chip">Full-stack</span><span class="tool-tag-chip">Fast</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://v0.dev" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🔲</div>
+          <div>
+            <div class="tool-name">v0 by Vercel</div>
+            <div class="tool-url">v0.dev</div>
+          </div>
+        </div>
+        <div class="tool-desc">Generate beautiful UI components with shadcn/ui and Tailwind from text prompts.
+          Integrates directly into Vercel projects.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">UI components</span><span
+            class="tool-tag-chip">Vercel</span><span class="tool-tag-chip">Tailwind</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://webflow.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🌊</div>
+          <div>
+            <div class="tool-name">Webflow AI</div>
+            <div class="tool-url">webflow.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Professional website builder with AI features. Design visually, publish with CMS. Popular
+          for marketing and portfolio sites.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Visual builder</span><span
+            class="tool-tag-chip">CMS</span><span class="tool-tag-chip">Pro</span></div>
+      </a>
+    </div>
+
+    <!-- Coding Agents -->
+    <div class="tools-panel" id="panel-coding">
+      <a class="tool-card fade-in-el" href="https://claude.ai/code" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🤖</div>
+          <div>
+            <div class="tool-name">Claude Code</div>
+            <div class="tool-url">claude.ai/code</div>
+          </div>
+        </div>
+        <div class="tool-desc">Anthropic's agentic coding tool that works directly in your terminal. Understands entire
+          codebases, writes, edits, runs, and debugs code autonomously.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Terminal</span><span
+            class="tool-tag-chip">Agentic</span><span class="tool-tag-chip">Full codebase</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://github.com/features/copilot" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🐙</div>
+          <div>
+            <div class="tool-name">GitHub Copilot</div>
+            <div class="tool-url">github.com/copilot</div>
+          </div>
+        </div>
+        <div class="tool-desc">AI pair programmer integrated into VS Code and JetBrains. Autocompletes code, explains
+          errors, and now has an agentic mode for multi-file edits.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">IDE plugin</span><span
+            class="tool-tag-chip">Autocomplete</span><span class="tool-tag-chip">GitHub</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://cursor.sh" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🖱️</div>
+          <div>
+            <div class="tool-name">Cursor</div>
+            <div class="tool-url">cursor.sh</div>
+          </div>
+        </div>
+        <div class="tool-desc">AI-native code editor (fork of VS Code) with powerful agent mode. Can edit multiple
+          files, run commands, fix bugs across entire projects.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Code editor</span><span class="tool-tag-chip">Agent
+            mode</span><span class="tool-tag-chip">Multi-file</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://www.cognition.ai/blog/introducing-devin" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">👨‍💻</div>
+          <div>
+            <div class="tool-name">Devin</div>
+            <div class="tool-url">cognition.ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Claimed the world's first "AI software engineer." Can plan and execute complex
+          engineering tasks end-to-end in its own dev environment.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Full SWE agent</span><span
+            class="tool-tag-chip">Autonomous</span><span class="tool-tag-chip">Enterprise</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://replit.com/ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">♟️</div>
+          <div>
+            <div class="tool-name">Replit Agent</div>
+            <div class="tool-url">replit.com/ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Build and deploy apps from a single prompt in Replit's cloud IDE. Great for beginners —
+          no local setup needed.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Cloud IDE</span><span
+            class="tool-tag-chip">Beginner-friendly</span><span class="tool-tag-chip">Deploy</span></div>
+      </a>
+    </div>
+
+    <!-- Voice Agents -->
+    <div class="tools-panel" id="panel-voice">
+      <a class="tool-card fade-in-el" href="https://vapi.ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">📞</div>
+          <div>
+            <div class="tool-name">Vapi</div>
+            <div class="tool-url">vapi.ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Build voice AI agents that can make and receive phone calls. Used for customer support,
+          appointment booking, and outbound sales calls.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Phone calls</span><span class="tool-tag-chip">API</span><span
+            class="tool-tag-chip">Real-time</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://www.retellai.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🗣️</div>
+          <div>
+            <div class="tool-name">Retell AI</div>
+            <div class="tool-url">retellai.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Ultra-low latency voice AI for call centers and phone agents. Supports interruptions,
+          complex conversations, and CRM integration.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Low latency</span><span class="tool-tag-chip">Call
+            center</span><span class="tool-tag-chip">CRM</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://elevenlabs.io/conversational-ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🎙️</div>
+          <div>
+            <div class="tool-name">ElevenLabs Conv. AI</div>
+            <div class="tool-url">elevenlabs.io</div>
+          </div>
+        </div>
+        <div class="tool-desc">Embed real-time voice agents in any website or app. Uses the best AI voices in the world.
+          Perfect for interactive AI characters.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Embed widget</span><span class="tool-tag-chip">Best
+            voices</span><span class="tool-tag-chip">Real-time</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://openai.com/index/hello-gpt-4o/" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🌐</div>
+          <div>
+            <div class="tool-name">GPT-4o Voice</div>
+            <div class="tool-url">openai.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">OpenAI's native multimodal voice mode — sees, listens, and speaks simultaneously. The
+          "Her" movie moment made real.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Multimodal</span><span class="tool-tag-chip">Native
+            voice</span><span class="tool-tag-chip">Emotions</span></div>
+      </a>
+    </div>
+
+    <!-- Automation -->
+    <div class="tools-panel" id="panel-automation">
+      <a class="tool-card fade-in-el" href="https://zapier.com/ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">⚡</div>
+          <div>
+            <div class="tool-name">Zapier AI</div>
+            <div class="tool-url">zapier.com/ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Connect 6,000+ apps with AI agents. Build workflows that trigger automatically — no code
+          needed. The OG automation platform.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">6000+ apps</span><span
+            class="tool-tag-chip">No-code</span><span class="tool-tag-chip">Workflows</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://make.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🔧</div>
+          <div>
+            <div class="tool-name">Make (Integromat)</div>
+            <div class="tool-url">make.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Visual workflow builder with powerful conditional logic. More flexible than Zapier for
+          complex automations. Great for agentic workflows.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Visual builder</span><span class="tool-tag-chip">Complex
+            logic</span><span class="tool-tag-chip">Affordable</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://n8n.io" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🔗</div>
+          <div>
+            <div class="tool-name">n8n</div>
+            <div class="tool-url">n8n.io</div>
+          </div>
+        </div>
+        <div class="tool-desc">Open-source workflow automation with AI nodes. Self-hostable. The go-to for developers
+          who want full control and privacy.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Open-source</span><span
+            class="tool-tag-chip">Self-hosted</span><span class="tool-tag-chip">Developer</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://www.gumloop.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🌀</div>
+          <div>
+            <div class="tool-name">Gumloop</div>
+            <div class="tool-url">gumloop.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Drag-and-drop AI pipeline builder. Build agents that scrape web, process data, write
+          emails, and take actions — visually.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Visual AI</span><span class="tool-tag-chip">Drag &
+            drop</span><span class="tool-tag-chip">Pipelines</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://relevanceai.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🤖</div>
+          <div>
+            <div class="tool-name">Relevance AI</div>
+            <div class="tool-url">relevanceai.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Build and deploy AI agents and multi-agent teams without code. Build a "workforce" of
+          agents for sales, support, research, and more.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Multi-agent</span><span
+            class="tool-tag-chip">No-code</span><span class="tool-tag-chip">Business</span></div>
+      </a>
+    </div>
+
+    <!-- Dev Frameworks -->
+    <div class="tools-panel" id="panel-frameworks">
+      <a class="tool-card fade-in-el" href="https://www.langchain.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🦜</div>
+          <div>
+            <div class="tool-name">LangChain</div>
+            <div class="tool-url">langchain.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">The most popular agent framework. Chains LLM calls, tools, memory, and retrievers. Python
+          & JavaScript. Massive ecosystem.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Python/JS</span><span class="tool-tag-chip">Most
+            popular</span><span class="tool-tag-chip">Ecosystem</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://www.llamaindex.ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🦙</div>
+          <div>
+            <div class="tool-name">LlamaIndex</div>
+            <div class="tool-url">llamaindex.ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Specializes in connecting LLMs to your data. Best for RAG pipelines, knowledge agents,
+          and document Q&A systems.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Data/RAG</span><span class="tool-tag-chip">Python</span><span
+            class="tool-tag-chip">Document AI</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://www.crewai.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">👥</div>
+          <div>
+            <div class="tool-name">CrewAI</div>
+            <div class="tool-url">crewai.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Build teams of AI agents with defined roles, goals, and backstories. The best framework
+          for multi-agent collaboration.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Multi-agent</span><span
+            class="tool-tag-chip">Role-based</span><span class="tool-tag-chip">Python</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://microsoft.github.io/autogen/" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🪟</div>
+          <div>
+            <div class="tool-name">AutoGen</div>
+            <div class="tool-url">microsoft.github.io/autogen</div>
+          </div>
+        </div>
+        <div class="tool-desc">Microsoft's multi-agent conversation framework. Agents talk to each other to solve
+          problems. Great for code generation workflows.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Microsoft</span><span
+            class="tool-tag-chip">Multi-agent</span><span class="tool-tag-chip">Code focus</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://langchain-ai.github.io/langgraph/" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">📊</div>
+          <div>
+            <div class="tool-name">LangGraph</div>
+            <div class="tool-url">langgraph.dev</div>
+          </div>
+        </div>
+        <div class="tool-desc">Graph-based agent workflows with state machines. For complex, cyclic agent behaviours
+          that go beyond simple linear chains.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">State machines</span><span
+            class="tool-tag-chip">Advanced</span><span class="tool-tag-chip">Stateful</span></div>
+      </a>
+    </div>
+
+    <!-- LLM Platforms -->
+    <div class="tools-panel" id="panel-llm">
+      <a class="tool-card fade-in-el" href="https://claude.ai" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🤍</div>
+          <div>
+            <div class="tool-name">Claude (Anthropic)</div>
+            <div class="tool-url">claude.ai</div>
+          </div>
+        </div>
+        <div class="tool-desc">Industry leader for safe, intelligent agents. Claude 3.5 Sonnet excels at long reasoning,
+          code, and tool use. Used heavily in production agents.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Best reasoning</span><span
+            class="tool-tag-chip">Safe</span><span class="tool-tag-chip">Long context</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://openai.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🟢</div>
+          <div>
+            <div class="tool-name">GPT-4o (OpenAI)</div>
+            <div class="tool-url">openai.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">The original agent-capable LLM. GPT-4o supports function calling, vision, voice, and a
+          massive plugin ecosystem.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Function calling</span><span
+            class="tool-tag-chip">Vision</span><span class="tool-tag-chip">Ecosystem</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://gemini.google.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🔷</div>
+          <div>
+            <div class="tool-name">Gemini (Google)</div>
+            <div class="tool-url">gemini.google.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Google's multimodal LLM with 1M+ token context. Deep integration with Google Workspace.
+          Gemini 1.5 Pro is excellent for document agents.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">1M context</span><span
+            class="tool-tag-chip">Multimodal</span><span class="tool-tag-chip">Google</span></div>
+      </a>
+      <a class="tool-card fade-in-el" href="https://groq.com" target="_blank">
+        <div class="tool-top">
+          <div class="tool-emoji">🚀</div>
+          <div>
+            <div class="tool-name">Groq</div>
+            <div class="tool-url">groq.com</div>
+          </div>
+        </div>
+        <div class="tool-desc">Fastest LLM inference in the world. Runs Llama and Mistral at 500+ tokens/second. Perfect
+          for latency-sensitive voice and real-time agents.</div>
+        <div class="tool-tags"><span class="tool-tag-chip">Ultra fast</span><span
+            class="tool-tag-chip">Llama/Mistral</span><span class="tool-tag-chip">Real-time</span></div>
+      </a>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── BUILD GUIDE ── -->
+  <section id="build">
+    <div class="section-label">Chapter 05</div>
+    <h2>How to Build Your Own Agent</h2>
+    <p class="intro-text">Here's a practical, step-by-step guide to building a real AI agent from scratch using Python
+      and the Claude API. Each step is production-ready.</p>
+
+    <div class="steps-container">
+      <div class="build-step fade-in-el">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Define the Goal & Scope</h3>
+          <p>Before writing a single line of code, be crystal clear about what your agent will do. A focused agent beats
+            a vague one every time.</p>
+          <div class="highlight-box" style="margin:0">
+            <div class="hi-icon">💡</div>
+            <div>
+              <h4>Questions to answer first</h4>
+              <p>What is the exact goal? (e.g. "research a topic and write a summary") · What tools will it need? · Does
+                it need memory? · Will it run once or loop? · Who is the user?</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="build-step fade-in-el">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Set Up Your Environment</h3>
+          <p>Get your development environment ready with the required packages and API keys.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span class="cm"># Install the required packages</span>
+            pip install anthropic langchain openai python-dotenv
+
+            <span class="cm"># Create a .env file with your API key</span>
+            ANTHROPIC_API_KEY=sk-ant-...your-key-here...
+
+            <span class="cm"># Install dotenv to load environment variables</span>
+            <span class="kw">from</span> dotenv <span class="kw">import</span> load_dotenv
+            load_dotenv()
+          </div>
+        </div>
+      </div>
+
+      <div class="build-step fade-in-el">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Define Your Tools</h3>
+          <p>Tools are functions the agent can call. The description is critical — the LLM reads it to decide when to
+            use each tool.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span class="kw">import</span> anthropic
+            <span class="kw">import</span> json, requests
+
+            <span class="cm"># Define tools as a list of JSON schemas</span>
+            <span class="var">tools</span> = [
+            {
+            <span class="str">"name"</span>: <span class="str">"web_search"</span>,
+            <span class="str">"description"</span>: <span class="str">"Search the web for current information about any
+              topic"</span>,
+            <span class="str">"input_schema"</span>: {
+            <span class="str">"type"</span>: <span class="str">"object"</span>,
+            <span class="str">"properties"</span>: {
+            <span class="str">"query"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>, <span
+              class="str">"description"</span>: <span class="str">"The search query"</span>}
+            },
+            <span class="str">"required"</span>: [<span class="str">"query"</span>]
+            }
+            },
+            {
+            <span class="str">"name"</span>: <span class="str">"run_python"</span>,
+            <span class="str">"description"</span>: <span class="str">"Execute Python code and return the
+              output"</span>,
+            <span class="str">"input_schema"</span>: {
+            <span class="str">"type"</span>: <span class="str">"object"</span>,
+            <span class="str">"properties"</span>: {
+            <span class="str">"code"</span>: {<span class="str">"type"</span>: <span class="str">"string"</span>, <span
+              class="str">"description"</span>: <span class="str">"Python code to execute"</span>}
+            },
+            <span class="str">"required"</span>: [<span class="str">"code"</span>]
+            }
+            }
+            ]
+          </div>
+        </div>
+      </div>
+
+      <div class="build-step fade-in-el">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Implement Tool Execution</h3>
+          <p>Write the actual Python functions that run when the agent calls each tool.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span class="kw">def</span> <span class="fn">execute_tool</span>(tool_name, tool_input):
+            <span class="kw">if</span> tool_name == <span class="str">"web_search"</span>:
+            <span class="cm"># Connect to your search API (Serper, Tavily, etc.)</span>
+            <span class="var">query</span> = tool_input[<span class="str">"query"</span>]
+            <span class="var">response</span> = requests.get(
+            <span class="str">"https://api.tavily.com/search"</span>,
+            json={<span class="str">"query"</span>: query, <span class="str">"api_key"</span>: <span
+              class="str">"YOUR_KEY"</span>}
+            )
+            <span class="kw">return</span> response.json()[<span class="str">"results"</span>][:<span
+              class="num">3</span>]
+
+            <span class="kw">elif</span> tool_name == <span class="str">"run_python"</span>:
+            <span class="kw">import</span> io, contextlib
+            <span class="var">output</span> = io.StringIO()
+            <span class="kw">with</span> contextlib.redirect_stdout(output):
+            exec(tool_input[<span class="str">"code"</span>])
+            <span class="kw">return</span> output.getvalue()
+
+            <span class="kw">return</span> <span class="str">"Tool not found"</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="build-step fade-in-el">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h3>Build the Agent Loop</h3>
+          <p>This is the core of your agent — the loop that keeps running until the task is done.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span class="var">client</span> = anthropic.Anthropic()
+
+            <span class="kw">def</span> <span class="fn">run_agent</span>(user_goal):
+            <span class="var">messages</span> = [{<span class="str">"role"</span>: <span class="str">"user"</span>,
+            <span class="str">"content"</span>: user_goal}]
+
+            <span class="kw">while</span> <span class="kw">True</span>:
+            <span class="cm"># Ask the LLM what to do next</span>
+            <span class="var">response</span> = client.messages.create(
+            model=<span class="str">"claude-sonnet-4-20250514"</span>,
+            max_tokens=<span class="num">4096</span>,
+            tools=tools,
+            messages=messages,
+            system=<span class="str">"You are a helpful agent. Think step by step."</span>
+            )
+
+            <span class="cm"># Add assistant's response to history</span>
+            messages.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span
+              class="str">"content"</span>: response.content})
+
+            <span class="cm"># If done, return the final answer</span>
+            <span class="kw">if</span> response.stop_reason == <span class="str">"end_turn"</span>:
+            <span class="kw">return</span> response.content[<span class="num">0</span>].text
+
+            <span class="cm"># Execute each tool call</span>
+            <span class="var">tool_results</span> = []
+            <span class="kw">for</span> block <span class="kw">in</span> response.content:
+            <span class="kw">if</span> block.type == <span class="str">"tool_use"</span>:
+            print(<span class="str">f"🛠️ Calling: {block.name}"</span>)
+            <span class="var">result</span> = execute_tool(block.name, block.input)
+            tool_results.append({
+            <span class="str">"type"</span>: <span class="str">"tool_result"</span>,
+            <span class="str">"tool_use_id"</span>: block.id,
+            <span class="str">"content"</span>: str(result)
+            })
+
+            <span class="cm"># Feed results back to agent</span>
+            messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span
+              class="str">"content"</span>: tool_results})
+
+            <span class="cm"># Run your agent!</span>
+            <span class="var">result</span> = run_agent(<span class="str">"Research the top 3 AI frameworks in 2025 and
+              compare them"</span>)
+            print(result)
+          </div>
+        </div>
+      </div>
+
+      <div class="build-step fade-in-el">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <h3>Add Memory & Deploy</h3>
+          <p>Add persistent memory so the agent remembers across sessions, then deploy it as an API or web app.</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">copy</button>
+            <span class="cm"># Simple long-term memory with ChromaDB (vector DB)</span>
+            <span class="kw">import</span> chromadb
+
+            <span class="var">chroma</span> = chromadb.Client()
+            <span class="var">memory</span> = chroma.create_collection(<span class="str">"agent_memory"</span>)
+
+            <span class="kw">def</span> <span class="fn">remember</span>(text, session_id):
+            memory.add(documents=[text], ids=[session_id])
+
+            <span class="kw">def</span> <span class="fn">recall</span>(query, n=<span class="num">3</span>):
+            <span class="var">results</span> = memory.query(query_texts=[query], n_results=n)
+            <span class="kw">return</span> results[<span class="str">"documents"</span>][<span class="num">0</span>]
+
+            <span class="cm"># Deploy as FastAPI endpoint</span>
+            <span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+
+            <span class="var">app</span> = FastAPI()
+
+            <span class="fn">@app</span>.post(<span class="str">"/agent"</span>)
+            <span class="kw">async def</span> <span class="fn">agent_endpoint</span>(goal: str):
+            <span class="var">result</span> = run_agent(goal)
+            remember(result, goal[:<span class="num">50</span>])
+            <span class="kw">return</span> {<span class="str">"result"</span>: result}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── CHALLENGES ── -->
+  <section id="challenges">
+    <div class="section-label">Chapter 06</div>
+    <h2>Challenges & Best Practices</h2>
+    <p class="intro-text">Building agents is exciting, but it comes with real challenges. Knowing them in advance saves
+      you weeks of debugging.</p>
+
+    <div class="challenges-grid">
+      <div class="challenge-card fade-in-el" style="--c-color:#f472b6;">
+        <h4>🌀 Hallucination</h4>
+        <p>The agent confidently takes wrong actions. Fix: use structured outputs, validate tool results, and add
+          fact-checking tools.</p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#fb923c;">
+        <h4>🔄 Infinite Loops</h4>
+        <p>Agent gets stuck repeating the same tool call. Fix: add a max_iterations counter and a fallback response.</p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#38bdf8;">
+        <h4>📏 Context Overflow</h4>
+        <p>Long tasks exceed the LLM's context window. Fix: summarize history, use external memory, or chunk the task.
+        </p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#818cf8;">
+        <h4>💸 Cost Blowup</h4>
+        <p>Many LLM calls = massive API bills. Fix: cache results, use cheaper models for simple steps, batch requests.
+        </p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#34d399;">
+        <h4>⚠️ Safety & Side Effects</h4>
+        <p>Agents can take unintended real-world actions. Fix: add human-in-the-loop checkpoints for irreversible
+          actions.</p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#f472b6;">
+        <h4>🐛 Hard to Debug</h4>
+        <p>Agent reasoning is opaque. Fix: log every step, use LangSmith or Langfuse for tracing, run verbose mode.</p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#fb923c;">
+        <h4>🎯 Tool Selection</h4>
+        <p>Agent picks wrong tools. Fix: write crystal-clear tool descriptions. The LLM relies entirely on them to
+          decide.</p>
+      </div>
+      <div class="challenge-card fade-in-el" style="--c-color:#38bdf8;">
+        <h4>🔐 Security</h4>
+        <p>Prompt injection attacks can hijack agents. Fix: sanitize inputs, use allowlists, never give agents root
+          access.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box" style="margin-top:2.5rem">
+      <div class="hi-icon">⭐</div>
+      <div>
+        <h4>Best Practices Summary</h4>
+        <p><strong>Start simple</strong> — one tool agent before multi-agent. · <strong>Describe tools
+            precisely</strong> — the LLM reads them to decide. · <strong>Use structured outputs</strong> (JSON) for
+          reliability. · <strong>Log everything</strong> — you can't debug what you can't see. · <strong>Add human
+            checkpoints</strong> for high-stakes actions. · <strong>Test edge cases</strong> — what happens when tools
+          fail?</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── RESOURCES ── -->
+  <section id="resources">
+    <div class="section-label">Chapter 07</div>
+    <h2>Learning Resources</h2>
+    <p class="intro-text">The best places to learn, stay updated, and go deep on AI agents — from beginner tutorials to
+      cutting-edge research papers.</p>
+
+    <div class="resources-grid">
+      <a class="resource-card fade-in-el" href="https://docs.anthropic.com/en/docs/build-with-claude/agents"
+        target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(56,189,248,0.1);--rt-color:#38bdf8;">Docs</div>
+        <div>
+          <div class="resource-title">Anthropic Agent Docs</div>
+          <div class="resource-desc">Official guide to building agents with Claude. Tool use, computer use, multi-agent
+            patterns.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://www.deeplearning.ai/short-courses/ai-agents-in-langgraph/"
+        target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(244,114,182,0.1);--rt-color:#f472b6;">Course</div>
+        <div>
+          <div class="resource-title">AI Agents in LangGraph</div>
+          <div class="resource-desc">DeepLearning.AI free course. Build production-grade agents with LangGraph. Hands-on
+            & free.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el"
+        href="https://www.deeplearning.ai/short-courses/multi-ai-agent-systems-with-crewai/" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(244,114,182,0.1);--rt-color:#f472b6;">Course</div>
+        <div>
+          <div class="resource-title">Multi-AI Agent Systems (CrewAI)</div>
+          <div class="resource-desc">Learn to build collaborative agent teams. Free course from DeepLearning.AI + CrewAI
+            team.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://arxiv.org/abs/2210.03629" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(129,140,248,0.1);--rt-color:#818cf8;">Paper</div>
+        <div>
+          <div class="resource-title">ReAct: Synergizing Reasoning & Acting</div>
+          <div class="resource-desc">The foundational paper that introduced the ReAct pattern powering most modern
+            agents.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://python.langchain.com/docs/tutorials/agents/" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(52,211,153,0.1);--rt-color:#34d399;">Tutorial</div>
+        <div>
+          <div class="resource-title">LangChain Agent Tutorial</div>
+          <div class="resource-desc">Official step-by-step tutorial for building LangChain agents. Code examples
+            included.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://huggingface.co/learn/agents-course/unit0/introduction"
+        target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(244,114,182,0.1);--rt-color:#f472b6;">Course</div>
+        <div>
+          <div class="resource-title">HuggingFace Agents Course</div>
+          <div class="resource-desc">Free comprehensive agents course from HuggingFace. Covers tools, memory,
+            multi-agent, and more.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://www.youtube.com/@samwitteveenai" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(251,146,60,0.1);--rt-color:#fb923c;">YouTube</div>
+        <div>
+          <div class="resource-title">Sam Witteveen — AI Agents</div>
+          <div class="resource-desc">Deep dive video tutorials on building real agents with LangChain, AutoGen, and
+            CrewAI.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://www.youtube.com/@AIJasonZ" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(251,146,60,0.1);--rt-color:#fb923c;">YouTube</div>
+        <div>
+          <div class="resource-title">AI Jason</div>
+          <div class="resource-desc">Practical tutorials on no-code and low-code AI automation. Great for beginners and
+            n8n workflows.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://github.com/e2b-dev/awesome-ai-agents" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(56,189,248,0.1);--rt-color:#38bdf8;">GitHub</div>
+        <div>
+          <div class="resource-title">Awesome AI Agents</div>
+          <div class="resource-desc">Curated list of 100+ AI agent frameworks, tools, and projects. The best discovery
+            resource.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(129,140,248,0.1);--rt-color:#818cf8;">Blog</div>
+        <div>
+          <div class="resource-title">LLM Powered Autonomous Agents</div>
+          <div class="resource-desc">Lilian Weng's legendary blog post. The most comprehensive technical overview of
+            agent architecture.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://docs.crewai.com" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(52,211,153,0.1);--rt-color:#34d399;">Docs</div>
+        <div>
+          <div class="resource-title">CrewAI Documentation</div>
+          <div class="resource-desc">Full docs for building multi-agent crews. Covers agents, tasks, tools, and
+            processes.</div>
+        </div>
+      </a>
+      <a class="resource-card fade-in-el" href="https://community.openai.com" target="_blank">
+        <div class="resource-type" style="--rt-bg:rgba(251,146,60,0.1);--rt-color:#fb923c;">Community</div>
+        <div>
+          <div class="resource-title">OpenAI Community Forum</div>
+          <div class="resource-desc">Active community for LLM and agent developers. Get help, share projects, find
+            collaborators.</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- ── GLOSSARY ── -->
+  <section id="glossary">
+    <div class="section-label">Chapter 08</div>
+    <h2>Agent Glossary</h2>
+    <p class="intro-text">Key terms you'll encounter when working with AI agents — explained simply.</p>
+
+    <div class="glossary-grid">
+      <dl class="glossary-term fade-in-el">
+        <dt>LLM (Large Language Model)</dt>
+        <dd>The AI brain powering the agent. Examples: Claude, GPT-4, Gemini, Llama.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Tool / Function Calling</dt>
+        <dd>A capability that lets the LLM call external code, APIs, or services.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>ReAct Pattern</dt>
+        <dd>Reason + Act. The most popular agent loop: think → act → observe → repeat.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>RAG</dt>
+        <dd>Retrieval-Augmented Generation. Fetch relevant documents before generating an answer.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Vector Database</dt>
+        <dd>Stores embeddings for semantic search. Used for agent long-term memory. (Pinecone, ChromaDB)</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Embedding</dt>
+        <dd>A numerical representation of text that captures its meaning, used for similarity search.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Orchestrator</dt>
+        <dd>In multi-agent systems, the main agent that delegates tasks to specialist sub-agents.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Context Window</dt>
+        <dd>How much text an LLM can "see" at once. Measured in tokens (1 token ≈ 0.75 words).</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>System Prompt</dt>
+        <dd>Instructions given to the LLM at the start that define the agent's persona and behaviour.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Chain-of-Thought</dt>
+        <dd>Prompting the model to "think step by step" before answering, improving reasoning quality.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Temperature</dt>
+        <dd>Controls randomness of LLM output. 0 = deterministic, 1 = creative. Agents often use 0.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Prompt Injection</dt>
+        <dd>A security attack where malicious input in the environment tries to hijack the agent.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Agentic Loop</dt>
+        <dd>The cycle where the agent repeatedly calls the LLM and executes tools until task is done.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Guardrails</dt>
+        <dd>Safety mechanisms that prevent agents from taking dangerous or unintended actions.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>MCP (Model Context Protocol)</dt>
+        <dd>Anthropic's open standard for connecting AI models to external tools and data sources.</dd>
+      </dl>
+      <dl class="glossary-term fade-in-el">
+        <dt>Human-in-the-Loop</dt>
+        <dd>A checkpoint where a human must approve the agent's action before it executes.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── CREATOR / GOUTHAM SECTION ── -->
+  <div class="creator-footer">
+    <div class="cf-inner">
+
+      <div class="cf-love-badge">✨ from the community, for the community</div>
+
+      <div class="cf-happy">Happy Learning! 🎉</div>
+      <p class="cf-share">
+        Share this guide with friends who want to upgrade their skills! 💪<br>
+        Knowledge grows when it's shared — pass it on.
+      </p>
+
+      <div class="cf-divider"></div>
+
+      <p class="cf-follow">Follow for More Resources & Guidance 📚</p>
+      <div class="cf-creator-name">Goutham Sankeerth</div>
+
+      <div class="cf-links">
+        <a class="cf-link-row" href="https://www.youtube.com/RLearnwithGoutham" target="_blank">
+          <div class="cf-link-icon" style="background:rgba(255,70,70,0.12);">🎥</div>
+          <div class="cf-link-info">
+            <div class="cf-link-label">YouTube</div>
+            <div class="cf-link-value">youtube.com/RLearnwithGoutham</div>
+          </div>
+          <div class="cf-link-arrow">↗</div>
+        </a>
+        <a class="cf-link-row" href="https://www.instagram.com/gouthamsankeerth" target="_blank">
+          <div class="cf-link-icon" style="background:rgba(244,114,182,0.1);">📱</div>
+          <div class="cf-link-info">
+            <div class="cf-link-label">Instagram</div>
+            <div class="cf-link-value">@gouthamsankeerth</div>
+          </div>
+          <div class="cf-link-arrow">↗</div>
+        </a>
+        <a class="cf-link-row" href="https://linktr.ee/gouthamsankeerth" target="_blank">
+          <div class="cf-link-icon" style="background:rgba(52,211,153,0.1);">🔗</div>
+          <div class="cf-link-info">
+            <div class="cf-link-label">All Resources & Links</div>
+            <div class="cf-link-value">Goutham Sankeerth — Linktree</div>
+          </div>
+          <div class="cf-link-arrow">↗</div>
+        </a>
+      </div>
+
+      <div class="cf-note">
+        <strong>📝 Note:</strong> This document reflects personal experiences, insights from colleagues, friends, and
+        various online resources (Google, YouTube, Reddit, etc.), formatted with AI assistance for better readability.
+        Hope this helps you on your journey!<br><br>
+        — <strong>Goutham Sankeerth</strong> &nbsp;·&nbsp; All the best! 🚀
+      </div>
+
+      <div class="cf-made-with">
+        Made with <span class="heart">♥</span> by <strong>bandatharun</strong> & <strong>Goutham Sankeerth</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MAIN FOOTER ── -->
+  <footer>
+    <div
+      style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent);margin-bottom:.5rem;">AI
+      Agents — The Complete Guide</div>
+    <p>A comprehensive reference for builders, learners, and curious minds.</p>
+    <p style="margin-top:.4rem;"><strong>Start small. Stay curious. Ship agents.</strong></p>
+    <div class="footer-links">
+      <a href="https://docs.anthropic.com" target="_blank">Anthropic Docs ↗</a>
+      <a href="https://www.langchain.com" target="_blank">LangChain ↗</a>
+      <a href="https://www.crewai.com" target="_blank">CrewAI ↗</a>
+      <a href="https://huggingface.co/learn/agents-course" target="_blank">HuggingFace Agents ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    // Tab switching
+    function switchTab(event, name) {
+      document.querySelectorAll('.tools-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      event.target.classList.add('active');
+      // re-trigger fade-ins for newly visible cards
+      document.querySelectorAll('#panel-' + name + ' .fade-in-el').forEach((el, i) => {
+        el.classList.remove('visible');
+        el.style.transitionDelay = (i * 0.04) + 's';
+        setTimeout(() => el.classList.add('visible'), 30);
+      });
+    }
+
+    // Copy code
+    function copyCode(btn) {
+      const block = btn.closest('.code-block');
+      const text = block.innerText.replace(/^copy$/m, '').replace(/^copied!$/m, '').trim();
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'copied!';
+        setTimeout(() => btn.textContent = 'copy', 2000);
+      });
+    }
+
+    // Intersection Observer for staggered fade-in
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.fade-in-el').forEach((el, i) => {
+      el.style.transitionDelay = (i % 8) * 0.055 + 's';
+      observer.observe(el);
+    });
+  </script>
+</body>
+
+</html>
